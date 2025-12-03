@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  srv_25rp18260_web:
+    build: .
+    container_name: 25rp18260_web
+    ports:
+      - "8080:80"
+    depends_on:
+      - srv_25rp18260_db
+    environment:
+      - DB_HOST=srv_25rp18260_db
+      - DB_USER=root
+      - DB_PASS=rootpassword
+      - DB_NAME=25rp18260_shareride_db
+    volumes:
+      - ./src:/var/www/html
+    restart: unless-stopped
+
+  srv_25rp18260_db:
+    image: mysql:8.0
+    container_name: 25rp18260_db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: 25rp18260_shareride_db
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./src/init_sql:/docker-entrypoint-initdb.d:ro
+    restart: unless-stopped
+
+  srv_25rp18260_phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: 25rp18260_phpmyadmin
+    depends_on:
+      - srv_25rp18260_db
+    environment:
+      PMA_HOST: srv_25rp18260_db
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+    ports:
+      - "8081:80"
+    restart: unless-stopped
+
+volumes:
+  db_data:
